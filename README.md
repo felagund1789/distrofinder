@@ -269,7 +269,24 @@ The following features are good candidates for future iterations:
 ---
 
 ## 🤝 Contributing
-Contributions are welcome! Feel free to open issues or submit pull requests on GitHub.
+Contributions are welcome! To contribute:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes and commit them.
+4. Open a pull request from your fork to this repository.
+
+### Adding or Updating a Distro
+
+To add a new distro or update an existing one:
+
+1. Edit `docs/data/distros.json`.
+2. Add the distro logo to `docs/data/images/logos`.
+3. Add a desktop screenshot to `docs/data/images/screenshots`.
+4. Add the same desktop screenshot at **480x300** to `docs/data/images/thumbnails`.
+
+Use the distro slug from the distro info as the filename for logo, screenshot, and thumbnail (all lowercase), e.g. `cachyos.png`.
+
 
 ---
 
