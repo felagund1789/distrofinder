@@ -235,9 +235,8 @@ export default function DistroGrid() {
 
       <section className="grid">
         {distros.map((distro) => (
-          <NavLink to={`/d/${distro.slug}`}>
+          <NavLink key={distro.slug} to={`/d/${distro.slug}`}>
             <DistroCard
-              key={distro.slug}
               distro={distro}
               selected={selected.includes(distro.slug)}
               selectionDisabled={

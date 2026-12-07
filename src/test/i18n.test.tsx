@@ -3,8 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "../context/LanguageContext";
 import Home from "../pages/Home";
-import en from "../locales/en-US.json";
-import el from "../locales/el-GR.json";
+import { availableLanguages, catalogs, defaultLanguage, detectLanguage } from "../locales/languages";
 import {
   HARDWARE_OPTIONS, INIT_SYSTEM_OPTIONS, PACKAGE_MANAGER_OPTIONS,
   PRIMARY_USE_OPTIONS, PRIORITY_OPTIONS,
@@ -53,11 +52,14 @@ afterEach(() => {
 });
 
 describe("internationalization", () => {
-  it("keeps both catalogs and interpolation placeholders in sync", () => {
-    expect(Object.keys(el).sort()).toEqual(Object.keys(en).sort());
-    for (const [key, value] of Object.entries(en)) {
-      const placeholders = (text: string) => [...text.matchAll(/\{\{\w+\}\}/g)].map((match) => match[0]).sort();
-      expect(placeholders(el[key as keyof typeof el]), key).toEqual(placeholders(value));
+  it("keeps all catalogs and interpolation placeholders in sync", () => {
+    const fallback = catalogs[defaultLanguage];
+    const placeholders = (text: string) => [...text.matchAll(/\{\{\w+\}\}/g)].map((match) => match[0]).sort();
+    for (const { code } of availableLanguages) {
+      expect(Object.keys(catalogs[code]).sort()).toEqual(Object.keys(fallback).sort());
+      for (const [key, value] of Object.entries(fallback)) {
+        expect(placeholders(catalogs[code][key]), `${code}: ${key}`).toEqual(placeholders(value));
+      }
     }
 
     const categories = new Set([
@@ -77,8 +79,28 @@ describe("internationalization", () => {
         return [info.label, ...(info.explanation ? [info.explanation] : [])];
       }),
     ];
-    for (const text of strings) {
-      expect(el, text).toHaveProperty(text);
+    for (const { code } of availableLanguages) {
+      for (const text of strings) {
+        expect(catalogs[code], `${code}: ${text}`).toHaveProperty(text);
+      }
+    }
+  });
+
+  it("prefers an exact locale before matching a base language", () => {
+    const languages = [
+      { code: "en-US" }, { code: "fr-FR" }, { code: "fr-CA" },
+    ];
+    expect(detectLanguage("FR-ca", languages)).toBe("fr-CA");
+    expect(detectLanguage("fr-BE", languages)).toBe("fr-FR");
+    expect(detectLanguage("fr", languages)).toBe("fr-FR");
+    expect(detectLanguage("de-DE", languages)).toBe(defaultLanguage);
+  });
+
+  it("shows all registered languages in the selector", () => {
+    renderPage();
+    const options = screen.getAllByRole("option");
+    for (const { code, name } of availableLanguages) {
+      expect(options.some((option) => option.textContent === name && option.getAttribute("value") === code)).toBe(true);
     }
   });
 
@@ -90,7 +112,7 @@ describe("internationalization", () => {
     expect(document.documentElement.lang).toBe("el-GR");
     first.unmount();
 
-    vi.spyOn(navigator, "language", "get").mockReturnValue("fr-FR");
+    vi.spyOn(navigator, "language", "get").mockReturnValue("zz-ZZ");
     const second = renderPage();
     expect(screen.getByText("Not sure which distro to choose?")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Language"), { target: { value: "el-GR" } });

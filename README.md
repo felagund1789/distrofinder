@@ -29,11 +29,9 @@ The app focuses on **discoverability, clarity, and editorial-style presentation*
 
 ### 🌐 Languages
 
-The interface supports English and Greek. DistroFinder detects Greek browser
-languages and otherwise defaults to English; the language selector overrides
-that choice and saves it in local storage. Translations are maintained in
-`src/locales/en-US.json` and `src/locales/el-GR.json`. Distribution descriptions
-and other source data remain in their original language.
+The interface supports multiple languages. DistroFinder detects the browser language (including matching its base language) and falls back to English; the language selector overrides that choice and saves it in local storage.
+
+To add a language, add its code, native name and flag emoji to `availableLanguages` in `src/locales/languages.ts` and create `src/locales/<code>.json` with the same keys and interpolation placeholders as `src/locales/en-US.json`. The first language in the list is the default. Distribution descriptions and other source data remain in their original language.
 
 ### 🗂️ Distro Grid (Home)
 

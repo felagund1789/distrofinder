@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useLanguage } from "../../context/LanguageContext";
+import { availableLanguages } from "../../locales/languages";
 import "./../../styles/app-layout.css";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -10,9 +11,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <span>DistroFinder</span>
         <label className="language-selector">
           <span>{t("Language")}</span>
-          <select value={language} onChange={(event) => setLanguage(event.target.value === "el-GR" ? "el-GR" : "en-US")}>
-            <option value="en-US">English</option>
-            <option value="el-GR">Ελληνικά</option>
+          <select value={language} onChange={(event) => setLanguage(event.target.value)}>
+            {availableLanguages.map(({ code, name, emoji }) => (
+              <option key={code} value={code}>{emoji} {name}</option>
+            ))}
           </select>
         </label>
       </header>
