@@ -1,5 +1,6 @@
 import { RadioGroup } from "../../ui/RadioGroup";
 import { PACKAGE_MANAGER_OPTIONS } from "../wizardOptions";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface PackageManagerStepProps {
   value: string | null;
@@ -14,11 +15,12 @@ export function PackageManagerStep({
   onNext,
   onBack,
 }: PackageManagerStepProps) {
+  const { t } = useLanguage();
   return (
     <>
-      <h2>How do you prefer to install software?</h2>
+      <h2>{t("How do you prefer to install software?")}</h2>
       <p className="wizard-subtitle">
-        Choose the package manager you prefer.
+        {t("Choose the package manager you prefer.")}
       </p>
 
       <div className="wizard-options">
@@ -26,7 +28,7 @@ export function PackageManagerStep({
           value={value ?? "Any"}
           options={PACKAGE_MANAGER_OPTIONS.map((option) => ({
             value: option.packages,
-            label: option.label,
+            label: t(option.label),
           }))}
           onChange={(val) => onChange(val === "Any" ? null : val)}
         />
@@ -34,11 +36,11 @@ export function PackageManagerStep({
 
       <div className="wizard-actions">
         <button onClick={onBack} className="button-secondary">
-          Back
+          {t("Back")}
         </button>
 
         <button onClick={onNext} className="button-primary">
-          Next
+          {t("Next")}
         </button>
       </div>
     </>

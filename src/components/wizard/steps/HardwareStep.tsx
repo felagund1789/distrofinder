@@ -1,4 +1,5 @@
 import { HARDWARE_OPTIONS } from "../wizardOptions";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface HardwareStepProps {
   value: string[];
@@ -13,6 +14,7 @@ export default function HardwareStep({
   onNext,
   onBack,
 }: HardwareStepProps) {
+  const { t } = useLanguage();
   const toggleOption = (categories: string[]) => {
     if (categories.length === 0) {
       // Neutral option selected → clear hardware constraints
@@ -31,8 +33,8 @@ export default function HardwareStep({
 
   return (
     <>
-      <h2>What hardware will you use?</h2>
-      <p className="wizard-subtitle">Select all that apply.</p>
+      <h2>{t("What hardware will you use?")}</h2>
+      <p className="wizard-subtitle">{t("Select all that apply.")}</p>
 
       <div className="wizard-options">
         {HARDWARE_OPTIONS.map((option) => {
@@ -48,9 +50,9 @@ export default function HardwareStep({
               className={`wizard-option ${selected ? "is-selected" : ""}`}
               onClick={() => toggleOption(option.categories)}
             >
-              <span className="wizard-option__label">{option.label}</span>
+              <span className="wizard-option__label">{t(option.label)}</span>
               <span className="wizard-option__description">
-                {option.description}
+                {t(option.description)}
               </span>
             </button>
           );
@@ -59,11 +61,11 @@ export default function HardwareStep({
 
       <div className="wizard-actions">
         <button onClick={onBack} className="button-secondary">
-          Back
+          {t("Back")}
         </button>
 
         <button onClick={onNext} className="button-primary">
-          Next
+          {t("Next")}
         </button>
       </div>
     </>

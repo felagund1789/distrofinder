@@ -1,5 +1,6 @@
 import { RadioGroup } from "../../ui/RadioGroup";
 import { DESKTOP_OPTIONS } from "../wizardOptions";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface DesktopStepProps {
   value: string | null;
@@ -14,11 +15,12 @@ export function DesktopStep({
   onNext,
   onBack,
 }: DesktopStepProps) {
+  const { t } = useLanguage();
   return (
     <>
-      <h2>Do you have a preferred desktop environment?</h2>
+      <h2>{t("Do you have a preferred desktop environment?")}</h2>
       <p className="wizard-subtitle">
-        Choose the desktop environment you prefer.
+        {t("Choose the desktop environment you prefer.")}
       </p>
 
       <div className="wizard-options">
@@ -26,7 +28,7 @@ export function DesktopStep({
           value={value ?? "Any"}
           options={DESKTOP_OPTIONS.map((option) => ({
             value: option,
-            label: option,
+            label: t(option),
           }))}
           onChange={(val) => onChange(val === "Any" ? null : val)}
         />
@@ -34,11 +36,11 @@ export function DesktopStep({
 
       <div className="wizard-actions">
         <button onClick={onBack} className="button-secondary">
-          Back
+          {t("Back")}
         </button>
 
         <button onClick={onNext} className="button-primary">
-          Next
+          {t("Next")}
         </button>
       </div>
     </>

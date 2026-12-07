@@ -7,6 +7,7 @@ export default function WizardProgress({
   currentStep,
   totalSteps,
 }: WizardProgressProps) {
+  const { t } = useLanguage();
   return (
     <div className="wizard-progress">
       <div className="wizard-progress__track">
@@ -19,8 +20,9 @@ export default function WizardProgress({
       </div>
 
       <span className="wizard-progress__label">
-        Step {currentStep + 1} of {totalSteps}
+        {t("Step {{current}} of {{total}}", { current: currentStep + 1, total: totalSteps })}
       </span>
     </div>
   );
 }
+import { useLanguage } from "../../context/LanguageContext";

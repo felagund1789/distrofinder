@@ -27,6 +27,14 @@ The app focuses on **discoverability, clarity, and editorial-style presentation*
 
 ## ✨ Features
 
+### 🌐 Languages
+
+The interface supports English and Greek. DistroFinder detects Greek browser
+languages and otherwise defaults to English; the language selector overrides
+that choice and saves it in local storage. Translations are maintained in
+`src/locales/en-US.json` and `src/locales/el-GR.json`. Distribution descriptions
+and other source data remain in their original language.
+
 ### 🗂️ Distro Grid (Home)
 
 * Displays a grid of Linux distributions

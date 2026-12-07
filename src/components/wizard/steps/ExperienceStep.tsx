@@ -1,5 +1,6 @@
 import type { WizardAnswers } from "../../../utils/scoring";
 import { RadioGroup } from "../../ui/RadioGroup";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface ExperienceStepProps {
   value: WizardAnswers["experienceLevel"];
@@ -14,17 +15,18 @@ export default function ExperienceStep({
   onNext,
   onExit,
 }: ExperienceStepProps) {
+  const { t } = useLanguage();
   return (
     <>
-      <h2>How familiar are you with Linux?</h2>
+      <h2>{t("How familiar are you with Linux?")}</h2>
 
       <div className="wizard-options">
         <RadioGroup
           value={value}
           options={[
-            { value: "beginner", label: "I am new to Linux" },
-            { value: "intermediate", label: "I have used Linux before" },
-            { value: "advanced", label: "I am an experienced user" },
+            { value: "beginner", label: t("I am new to Linux") },
+            { value: "intermediate", label: t("I have used Linux before") },
+            { value: "advanced", label: t("I am an experienced user") },
           ]}
           onChange={onChange}
         />
@@ -32,10 +34,10 @@ export default function ExperienceStep({
 
       <div className="wizard-actions">
         <button onClick={onExit} className="button-secondary">
-          Exit wizard
+          {t("Exit wizard")}
         </button>
         <button onClick={onNext} className="button-primary">
-          Next
+          {t("Next")}
         </button>
       </div>
     </>

@@ -44,9 +44,16 @@ export interface ScoredDistro {
   reasons: string[];
 }
 
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+const english: Translate = (key, values) =>
+  key.replace(/\{\{(\w+)\}\}/g, (match, name: string) =>
+    values?.[name] === undefined ? match : String(values[name]),
+  );
+
 export function scoreDistro(
   distro: Distro,
-  answers: WizardAnswers
+  answers: WizardAnswers,
+  t: Translate = english,
 ): ScoredDistro {
   let score = 0;
   const reasons: Set<string> = new Set();
@@ -57,7 +64,7 @@ export function scoreDistro(
   EXPERIENCE_BONUSES[answers.experienceLevel].forEach((cat) => {
     if (distroCategories.includes(cat)) {
       score += WEIGHTS.EXPERIENCE_MATCH;
-      reasons.add(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat));
+      reasons.add(t(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat)));
     }
   });
 
@@ -65,7 +72,7 @@ export function scoreDistro(
   answers.primaryUse.forEach((cat) => {
     if (distroCategories.includes(cat)) {
       score += WEIGHTS.PRIMARY_USE;
-      reasons.add(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat));
+      reasons.add(t(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat)));
     }
   });
 
@@ -73,7 +80,7 @@ export function scoreDistro(
   answers.hardware.forEach((cat) => {
     if (distroCategories.includes(cat)) {
       score += WEIGHTS.HARDWARE;
-      reasons.add(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat));
+      reasons.add(t(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat)));
     }
   });
 
@@ -81,13 +88,13 @@ export function scoreDistro(
   if (answers.desktop) {
     if (answers.desktop.toLowerCase() === "no desktop" && (!distro.desktop || distro.desktop.toLowerCase() === "no desktop")) {
       score += WEIGHTS.DESKTOP_ENVIRONMENT_EXACT_MATCH;
-      reasons.add("No desktop environment by default");
+      reasons.add(t("No desktop environment by default"));
     } else if (distro.defaultDesktop?.toLowerCase().includes(answers.desktop.toLowerCase())) {
       score += WEIGHTS.DESKTOP_ENVIRONMENT_EXACT_MATCH;
-      reasons.add(`Comes with ${answers.desktop}`);
+      reasons.add(t("Comes with {{desktop}}", { desktop: answers.desktop }));
     } else if (distro.desktop?.toLowerCase().includes(answers.desktop.toLowerCase())) {
       score += WEIGHTS.DESKTOP_ENVIRONMENT_PARTIAL_MATCH;
-      reasons.add(`${answers.desktop} is available as default desktop`);
+      reasons.add(t("{{desktop}} is available as default desktop", { desktop: answers.desktop }));
     }
   }
 
@@ -95,7 +102,7 @@ export function scoreDistro(
   if (answers.packageManager) {
     if (distro.packageManagement?.toLowerCase().includes(answers.packageManager.toLowerCase())) {
       score += WEIGHTS.PACKAGE_MANAGEMENT;
-      reasons.add(`Uses ${answers.packageManager} package manager`);
+      reasons.add(t("Uses {{manager}} package manager", { manager: answers.packageManager }));
     }
   }
 
@@ -108,7 +115,7 @@ export function scoreDistro(
 
     if (initMatch) {
       score += WEIGHTS.INIT_SYSTEM;
-      reasons.add(`${usesSystemD ? "Uses systemd" : "Is systemd-free"}`);
+      reasons.add(t(usesSystemD ? "Uses systemd" : "Is systemd-free"));
     }
   }
 
@@ -116,7 +123,7 @@ export function scoreDistro(
   answers.philosophy.forEach((cat) => {
     if (distroCategories.includes(cat)) {
       score += WEIGHTS.PHILOSOPHY;
-      reasons.add(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat));
+      reasons.add(t(getCategoryInfo(cat).explanation ?? getCategoryLabel(cat)));
     }
   });
 
@@ -132,10 +139,11 @@ export function scoreDistro(
 
 export function scoreDistros(
   distros: Readonly<Distro[]>,
-  answers: WizardAnswers
+  answers: WizardAnswers,
+  t?: Translate,
 ): ScoredDistro[] {
   return distros
-    .map((d) => scoreDistro(d, answers))
+    .map((d) => scoreDistro(d, answers, t))
     .filter((s) => Number(s.distro.popularity) > 0)
     .sort((a, b) => Number(a.distro.popularity) - Number(b.distro.popularity))
     .sort((a, b) => b.score - a.score);

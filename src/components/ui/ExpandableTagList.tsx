@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Tag from "./Tag";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface ExpandableTagListProps {
   tags: string[];
@@ -14,6 +15,7 @@ export default function ExpandableTagList({
   tagVariant = "default",
   tagName = "tag",
 }: ExpandableTagListProps) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   if (!tags || tags.length === 0) return null;
@@ -23,8 +25,8 @@ export default function ExpandableTagList({
 
   return (
     <>
-      {visibleTags.map((t) => (
-        <Tag key={t} label={t.trim()} />
+      {visibleTags.map((tag) => (
+        <Tag key={tag} label={t(tag.trim())} />
       ))}
 
       {total > maxVisible && (
@@ -36,10 +38,12 @@ export default function ExpandableTagList({
             setExpanded((s) => !s);
           }}
           aria-expanded={expanded}
-          title={expanded ? `Show fewer ${tagName}s` : `Show all ${total} ${tagName}s`}
+          title={expanded
+            ? t(tagName === "desktop" ? "Show fewer desktops" : "Show fewer tags")
+            : t(tagName === "desktop" ? "Show all {{count}} desktops" : "Show all {{count}} tags", { count: total })}
         >
           <Tag
-            label={expanded ? `Show less` : `+${total - maxVisible}`}
+            label={expanded ? t("Show less") : `+${total - maxVisible}`}
             variant={tagVariant}
           />
         </button>

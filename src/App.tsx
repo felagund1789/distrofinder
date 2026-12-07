@@ -1,11 +1,14 @@
 import { DistroProvider } from "./context/DistroContext";
+import { LanguageProvider } from "./context/LanguageContext";
 import Home from "./pages/Home";
 
 function App() {
   return (
-    <DistroProvider>
-      <Home />
-    </DistroProvider>
+    <LanguageProvider>
+      <DistroProvider>
+        <Home />
+      </DistroProvider>
+    </LanguageProvider>
   );
 }
 

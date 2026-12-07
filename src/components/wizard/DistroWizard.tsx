@@ -16,6 +16,7 @@ import PrioritiesStep from "./steps/PrioritiesStep";
 import ResultsStep from "./steps/ResultsStep";
 import WizardProgress from "./WizardProgress";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../../context/LanguageContext";
 
 const INITIAL_ANSWERS: WizardAnswers = {
   experienceLevel: "beginner",
@@ -30,6 +31,7 @@ const INITIAL_ANSWERS: WizardAnswers = {
 
 export default function DistroWizard() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const persisted = loadWizardState();
 
   const [step, setStep] = useState(persisted?.step ?? 0);
@@ -38,8 +40,8 @@ export default function DistroWizard() {
   );
 
   useEffect(() => {
-    document.title = "Distro Wizard - DistroFinder";
-  }, []);
+    document.title = t("Distro Wizard - DistroFinder");
+  }, [t]);
 
   useEffect(() => {
     saveWizardState({ step, answers });

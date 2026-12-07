@@ -4,6 +4,7 @@ import { DesktopTag } from "../components/tags/DesktopTag";
 import DefinitionRow from "../components/ui/DefinitionRow";
 import StatusBadge from "../components/ui/StatusBadge";
 import { useDistros } from "../context/DistroContext";
+import { useLanguage } from "../context/LanguageContext";
 import "../styles/distro-detail.css";
 import { useEffect } from "react";
 import { IMAGE_BASE_URL } from "../congig";
@@ -18,24 +19,25 @@ const splitValues = (value?: string | null) =>
 
 export default function DistroDetail() {
   const { slug } = useParams();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { getBySlug, isLoading, loadError } = useDistros();
   const distro = slug ? getBySlug(slug) : undefined;
 
   useEffect(() => {
-    document.title = distro ? `${distro.name} - DistroFinder` : "DistroFinder - Distro not found";
-  }, [distro]);
+    document.title = distro ? `${distro.name} - DistroFinder` : t("DistroFinder - Distro not found");
+  }, [distro, t]);
 
   if (loadError) {
-    return <p className="error">Unable to load distributions: {loadError}</p>;
+    return <p className="error">{t("Unable to load distributions: {{error}}", { error: loadError })}</p>;
   }
 
   if (isLoading) {
-    return <p className="loading">Loading distributions...</p>;
+    return <p className="loading">{t("Loading distributions...")}</p>;
   }
 
   if (!distro) {
-    return <p className="error">Distro not found.</p>;
+    return <p className="error">{t("Distro not found.")}</p>;
   }
 
   const logo = (() => {
@@ -56,9 +58,9 @@ export default function DistroDetail() {
 
   return (
     <article className="detail">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
+      <nav className="breadcrumbs" aria-label={t("Breadcrumb")}>
         <button className="breadcrumbs__link" onClick={() => navigate("/")}>
-          Home
+          {t("Home")}
         </button>
         <span className="breadcrumbs__separator">/</span>
         <span className="breadcrumbs__current">{distro.name}</span>
@@ -68,7 +70,7 @@ export default function DistroDetail() {
           <div className="distro-hero__logo-wrap">
             <img
               src={logo}
-              alt={`${distro.name} logo`}
+              alt={t("{{name}} logo", { name: distro.name })}
               className="distro-hero__logo"
             />
           </div>
@@ -82,31 +84,31 @@ export default function DistroDetail() {
         <div className="distro-hero__meta">
           {distro.basedOn && (
             <div className="distro-hero__meta-item">
-              <span className="label">Based on</span>
+              <span className="label">{t("Based on")}</span>
               <span>{distro.basedOn}</span>
             </div>
           )}
 
           <div className="distro-hero__meta-item">
-            <span className="label">Origin</span>
+            <span className="label">{t("Origin")}</span>
             <span>{distro.origin}</span>
           </div>
 
           <div className="distro-hero__meta-item">
-            <span className="label">OS Type</span>
+            <span className="label">{t("OS Type")}</span>
             <span>{distro.osType}</span>
           </div>
 
           {distro.popularity != null && (
             <div className="distro-hero__meta-item">
-              <span className="label">Popularity</span>
+              <span className="label">{t("Popularity")}</span>
               <span>{distro.popularity}</span>
             </div>
           )}
 
           {(distro.rating != null || distro.reviewCount != null) && (
             <div className="distro-hero__meta-item">
-              <span className="label">Rating</span>
+              <span className="label">{t("Rating")}</span>
               <span>
                 {distro.rating != null ? distro.rating : '—'}
                 {distro.reviewCount != null ? ` (${distro.reviewCount})` : ''}
@@ -116,7 +118,7 @@ export default function DistroDetail() {
 
           {distro.homepage && (
             <div className="distro-hero__meta-item">
-              <span className="label">Homepage</span>
+              <span className="label">{t("Homepage")}</span>
               <span>
                 <a href={distro.homepage} target="_blank" rel="noopener noreferrer">
                   {distro.homepage}
@@ -129,7 +131,7 @@ export default function DistroDetail() {
 
       <section className="distro-about">
         <div className="distro-about__content">
-          <h2>About</h2>
+          <h2>{t("About")}</h2>
           <p>{distro.description}</p>
         </div>
 
@@ -147,15 +149,15 @@ export default function DistroDetail() {
       </section>
 
       <section className="distro-tech">
-        <h2>Technical Overview</h2>
+        <h2>{t("Technical Overview")}</h2>
 
         <div className="distro-tech__group">
-          <DefinitionRow label="OS Type">{distro.osType}</DefinitionRow>
-          <DefinitionRow label="Based on">{distro.basedOn}</DefinitionRow>
+          <DefinitionRow label={t("OS Type")}>{distro.osType}</DefinitionRow>
+          <DefinitionRow label={t("Based on")}>{distro.basedOn}</DefinitionRow>
         </div>
 
         <div className="distro-tech__group">
-          <DefinitionRow label="Default Desktop">
+          <DefinitionRow label={t("Default Desktop")}>
             {distro.defaultDesktop && (<div className="definition-tags">
               {splitValues(distro.defaultDesktop).map((desktop) => (
                 <DesktopTag key={desktop} desktop={desktop} />
@@ -163,7 +165,7 @@ export default function DistroDetail() {
             </div>) || '—'}
           </DefinitionRow>
 
-          <DefinitionRow label="Available Desktops">
+          <DefinitionRow label={t("Available Desktops")}>
             {distro.desktop && (<div className="definition-tags">
               {splitValues(distro.desktop).map((desktop) => (
                 <DesktopTag key={desktop} desktop={desktop} />
@@ -171,15 +173,15 @@ export default function DistroDetail() {
             </div>) || '—'}
           </DefinitionRow>
 
-          <DefinitionRow label="Default Browser">{distro.defaultBrowser || '—'}</DefinitionRow>
-          <DefinitionRow label="Installation">{distro.installation || '—'}</DefinitionRow>
-          <DefinitionRow label="Package Management">{distro.packageManagement || '—'}</DefinitionRow>
-          <DefinitionRow label="Office Suite">{distro.officeSuite || '—'}</DefinitionRow>
-          <DefinitionRow label="Processor Architecture">{distro.processorArchitecture || '—'}</DefinitionRow>
-          <DefinitionRow label="Init System">{distro.initSystem || '—'}</DefinitionRow>
-          <DefinitionRow label="File Systems">{distro.fileSystems || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Default Browser")}>{distro.defaultBrowser || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Installation")}>{distro.installation || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Package Management")}>{distro.packageManagement || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Office Suite")}>{distro.officeSuite || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Processor Architecture")}>{distro.processorArchitecture || '—'}</DefinitionRow>
+          <DefinitionRow label={t("Init System")}>{distro.initSystem || '—'}</DefinitionRow>
+          <DefinitionRow label={t("File Systems")}>{distro.fileSystems || '—'}</DefinitionRow>
 
-          <DefinitionRow label="Category">
+          <DefinitionRow label={t("Category")}>
             <div className="definition-tags">
               {splitValues(distro.category).map((category) => (
                 <CategoryTag key={category} category={category} />
@@ -189,14 +191,14 @@ export default function DistroDetail() {
         </div>
 
         <div className="distro-tech__group">
-          <DefinitionRow label="Status">{distro.status}</DefinitionRow>
-          <DefinitionRow label="Origin">{distro.origin}</DefinitionRow>
-          <DefinitionRow label="Last Update">{distro.lastUpdate}</DefinitionRow>
+          <DefinitionRow label={t("Status")}>{t(distro.status)}</DefinitionRow>
+          <DefinitionRow label={t("Origin")}>{distro.origin}</DefinitionRow>
+          <DefinitionRow label={t("Last Update")}>{distro.lastUpdate}</DefinitionRow>
         </div>
       </section>
 
       <footer className="detail-footer">
-        <DefinitionRow label="Slug">
+        <DefinitionRow label={t("Slug")}>
           <code>{distro.slug}</code>
         </DefinitionRow>
       </footer>
