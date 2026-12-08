@@ -1,4 +1,5 @@
 import { PRIMARY_USE_OPTIONS } from "../wizardOptions";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface PrimaryUseStepProps {
   value: string[];
@@ -13,6 +14,7 @@ export default function PrimaryUseStep({
   onNext,
   onBack,
 }: PrimaryUseStepProps) {
+  const { t } = useLanguage();
   const toggleOption = (categories: string[]) => {
     const exists = categories.every((c) => value.includes(c));
 
@@ -25,8 +27,8 @@ export default function PrimaryUseStep({
 
   return (
     <>
-      <h2>What do you want to use Linux for?</h2>
-      <p className="wizard-subtitle">You can select more than one option.</p>
+      <h2>{t("What do you want to use Linux for?")}</h2>
+      <p className="wizard-subtitle">{t("You can select more than one option.")}</p>
 
       <div className="wizard-options">
         {PRIMARY_USE_OPTIONS.map((option) => {
@@ -39,9 +41,9 @@ export default function PrimaryUseStep({
               className={`wizard-option ${selected ? "is-selected" : ""}`}
               onClick={() => toggleOption(option.categories)}
             >
-              <span className="wizard-option__label">{option.label}</span>
+              <span className="wizard-option__label">{t(option.label)}</span>
               <span className="wizard-option__description">
-                {option.description}
+                {t(option.description)}
               </span>
             </button>
           );
@@ -50,14 +52,14 @@ export default function PrimaryUseStep({
 
       <div className="wizard-actions">
         <button onClick={onBack} className="button-secondary">
-          Back
+          {t("Back")}
         </button>
         <button
           onClick={onNext}
           className="button-primary"
           disabled={value.length === 0}
         >
-          Next
+          {t("Next")}
         </button>
       </div>
     </>

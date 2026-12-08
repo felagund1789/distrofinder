@@ -5,6 +5,7 @@ import StatusBadge from "../ui/StatusBadge";
 import Tag from "../ui/Tag";
 import ExpandableTagList from "../ui/ExpandableTagList";
 import { IMAGE_BASE_URL } from "../../congig";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface DistroCardProps {
   distro: Distro;
@@ -19,6 +20,7 @@ export default function DistroCard({
   selectionDisabled,
   onToggleSelect,
 }: DistroCardProps) {
+  const { t } = useLanguage();
   return (
     <article className="distro-card" data-selected={selected}>
       <div className="distro-card__select">
@@ -29,8 +31,8 @@ export default function DistroCard({
           disabled={selectionDisabled && !selected}
           title={
             selected
-              ? "Remove from distros selected for comparison"
-              : "Add to distros selected for comparison"
+              ? t("Remove from distros selected for comparison")
+              : t("Add to distros selected for comparison")
           }
           onClick={(e) => {
             e.preventDefault();
@@ -44,7 +46,7 @@ export default function DistroCard({
       {distro.localPaths?.thumbnail && (
         <img
           src={`${IMAGE_BASE_URL}/${distro.localPaths?.thumbnail}`}
-          alt={`${distro.name} thumbnail`}
+          alt={t("{{name}} thumbnail", { name: distro.name })}
           className="distro-card__thumbnail"
         />
       )}
@@ -62,7 +64,7 @@ export default function DistroCard({
           />
         )}
         {distro.category?.split(",").map((a) => (
-          <Tag key={a} label={getCategoryLabel(a.trim())} variant="subtle" />
+          <Tag key={a} label={t(getCategoryLabel(a.trim()))} variant="subtle" />
         ))}
       </div>
 

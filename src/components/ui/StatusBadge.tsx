@@ -3,5 +3,7 @@ interface StatusBadgeProps {
 }
 
 export default function StatusBadge({ status }: StatusBadgeProps) {
-  return <span className={`status ${status.toLowerCase()}`}>{status}</span>;
+  const { t } = useLanguage();
+  return <span className={`status ${status.toLowerCase()}`}>{t(status)}</span>;
 }
+import { useLanguage } from "../../context/LanguageContext";

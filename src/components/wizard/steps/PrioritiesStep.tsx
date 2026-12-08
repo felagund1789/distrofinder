@@ -1,4 +1,5 @@
 import { PRIORITY_OPTIONS } from "../wizardOptions";
+import { useLanguage } from "../../../context/LanguageContext";
 
 interface PrioritiesStepProps {
   value: string[];
@@ -13,6 +14,7 @@ export default function PrioritiesStep({
   onNext,
   onBack,
 }: PrioritiesStepProps) {
+  const { t } = useLanguage();
   const toggleOption = (categories: string[]) => {
     const exists = categories.every((c) => value.includes(c));
 
@@ -25,8 +27,8 @@ export default function PrioritiesStep({
 
   return (
     <>
-      <h2>What matters most to you?</h2>
-      <p className="wizard-subtitle">This step is optional.</p>
+      <h2>{t("What matters most to you?")}</h2>
+      <p className="wizard-subtitle">{t("This step is optional.")}</p>
 
       <div className="wizard-options">
         {PRIORITY_OPTIONS.map((option) => {
@@ -39,9 +41,9 @@ export default function PrioritiesStep({
               className={`wizard-option ${selected ? "is-selected" : ""}`}
               onClick={() => toggleOption(option.categories)}
             >
-              <span className="wizard-option__label">{option.label}</span>
+              <span className="wizard-option__label">{t(option.label)}</span>
               <span className="wizard-option__description">
-                {option.description}
+                {t(option.description)}
               </span>
             </button>
           );
@@ -50,11 +52,11 @@ export default function PrioritiesStep({
 
       <div className="wizard-actions">
         <button onClick={onBack} className="button-secondary">
-          Back
+          {t("Back")}
         </button>
 
         <button onClick={onNext} className="button-primary">
-          See results
+          {t("See results")}
         </button>
       </div>
     </>

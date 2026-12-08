@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ComparisonTable from "../components/compare/ComparisonTable";
 import { useDistros } from "../context/DistroContext";
+import { useLanguage } from "../context/LanguageContext";
 import "../styles/compare-page.css";
 import type { Distro } from "../types/distro";
 import { useEffect } from "react";
@@ -9,6 +10,7 @@ export default function ComparePage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { getBySlug, isLoading, loadError } = useDistros();
+  const { t } = useLanguage();
 
   const slugs =
     params
@@ -22,8 +24,8 @@ export default function ComparePage() {
     .filter(Boolean) as Distro[];
 
   useEffect(() => {
-    document.title = `Compare Distributions: ${distros.map(d => d.name).join(", ")} - DistroFinder`;
-  }, [distros]);
+    document.title = t("Compare Distributions: {{names}} - DistroFinder", { names: distros.map(d => d.name).join(", ") });
+  }, [distros, t]);
 
   const removeDistro = (slug: string) => {
     const next = slugs.filter((s) => s !== slug);
@@ -37,11 +39,11 @@ export default function ComparePage() {
   };
 
   if (isLoading) {
-    return <p className="loading">Loading distributions...</p>;
+    return <p className="loading">{t("Loading distributions...")}</p>;
   }
 
   if (loadError) {
-    return <p className="error">Unable to load distributions: {loadError}</p>;
+    return <p className="error">{t("Unable to load distributions: {{error}}", { error: loadError })}</p>;
   }
 
   if (distros.length < 2) {
@@ -51,13 +53,13 @@ export default function ComparePage() {
   return (
     <section className="compare-page">
       <header className="compare-header">
-        <h1>Compare Distributions</h1>
+        <h1>{t("Compare Distributions")}</h1>
         <button
           type="button"
           className="back-btn"
           onClick={() => navigate("/")}
         >
-          Back to Distro list
+          {t("Back to Distro list")}
         </button>
       </header>
 

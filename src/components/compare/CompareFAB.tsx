@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface CompareFABProps {
   selected: string[];
@@ -6,6 +7,7 @@ interface CompareFABProps {
 
 export function CompareFAB({ selected }: CompareFABProps) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   if (selected.length < 2) {
     return null;
@@ -20,9 +22,9 @@ export function CompareFAB({ selected }: CompareFABProps) {
     <button
       className="compare-fab"
       onClick={handleClick}
-      aria-label={`Compare ${selected.length} distributions`}
+      aria-label={t("Compare {{count}} distributions", { count: selected.length })}
     >
-      Compare ({selected.length})
+      {t("Compare ({{count}})", { count: selected.length })}
     </button>
   );
 }

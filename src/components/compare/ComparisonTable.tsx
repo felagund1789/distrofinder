@@ -2,6 +2,7 @@ import type { Distro } from "../../types/distro";
 import StatusBadge from "../ui/StatusBadge";
 import Tag from "../ui/Tag";
 import { IMAGE_BASE_URL } from "../../congig";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface ComparisonTableProps {
   distros: Distro[];
@@ -27,13 +28,14 @@ function ComparisonRow({
   );
 }
 
-function TagList({ value }: { value?: string }) {
+function TagList({ value, categories = false }: { value?: string; categories?: boolean }) {
+  const { t, categoryLabel } = useLanguage();
   if (!value) return <span>—</span>;
 
   return (
     <div className="comparison-tags">
       {value.split(",").map((v) => (
-        <Tag key={v.trim()} variant="subtle" label={v.trim()} />
+        <Tag key={v.trim()} variant="subtle" label={categories ? categoryLabel(v.trim()) : t(v.trim())} />
       ))}
     </div>
   );
@@ -43,6 +45,7 @@ export default function ComparisonTable({
   distros,
   onRemove,
 }: ComparisonTableProps) {
+  const { t } = useLanguage();
   return (
     <div className="comparison-wrapper">
       <table className="comparison-table">
@@ -61,7 +64,7 @@ export default function ComparisonTable({
 
                   <button
                     className="comparison-remove"
-                    aria-label={`Remove ${distro.name} from comparison`}
+                    aria-label={t("Remove {{name}} from comparison", { name: distro.name })}
                     onClick={() => onRemove(distro.slug)}
                   >
                     ×
@@ -84,55 +87,55 @@ export default function ComparisonTable({
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Status">
+          <ComparisonRow label={t("Status")}>
             {distros.map((d) => (
               <StatusBadge key={d.slug} status={d.status} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Based on">
+          <ComparisonRow label={t("Based on")}>
             {distros.map((d) => (
               <span key={d.slug}>{d.basedOn || "—"}</span>
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Default Desktop">
+          <ComparisonRow label={t("Default Desktop")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.defaultDesktop || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Available Desktops">
+          <ComparisonRow label={t("Available Desktops")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.desktop || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Default Browser">
+          <ComparisonRow label={t("Default Browser")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.defaultBrowser || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Installation">
+          <ComparisonRow label={t("Installation")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.installation || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Package Management">
+          <ComparisonRow label={t("Package Management")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.packageManagement || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Office Suite">
+          <ComparisonRow label={t("Office Suite")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.officeSuite || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Processor Architecture">
+          <ComparisonRow label={t("Processor Architecture")}>
             {distros.map((d) => (
               <TagList
                 key={d.slug}
@@ -141,25 +144,25 @@ export default function ComparisonTable({
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Init System">
+          <ComparisonRow label={t("Init System")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.initSystem || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="File Systems">
+          <ComparisonRow label={t("File Systems")}>
             {distros.map((d) => (
               <TagList key={d.slug} value={d.fileSystems || undefined} />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Category">
+          <ComparisonRow label={t("Category")}>
             {distros.map((d) => (
-              <TagList key={d.slug} value={d.category} />
+              <TagList key={d.slug} value={d.category} categories />
             ))}
           </ComparisonRow>
 
-          <ComparisonRow label="Origin">
+          <ComparisonRow label={t("Origin")}>
             {distros.map((d) => (
               <span key={d.slug}>{d.origin}</span>
             ))}
