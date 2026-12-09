@@ -2,6 +2,10 @@ export const availableLanguages: readonly { code: string; name: string; emoji: s
   { code: "en-US", name: "English", emoji: "🇺🇸" },
   { code: "el-GR", name: "Ελληνικά", emoji: "🇬🇷" },
   { code: "pt-PT", name: "Português (Portugal)", emoji: "🇵🇹" },
+  { code: "fr-FR", name: "Français", emoji: "🇫🇷" },
+  { code: "de-DE", name: "Deutsch", emoji: "🇩🇪" },
+  { code: "es-ES", name: "Español", emoji: "🇪🇸" },
+  { code: "it-IT", name: "Italiano", emoji: "🇮🇹" },
 ];
 
 export const defaultLanguage = availableLanguages[0].code;

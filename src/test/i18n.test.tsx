@@ -99,9 +99,31 @@ describe("internationalization", () => {
   it("shows all registered languages in the selector", () => {
     renderPage();
     const options = screen.getAllByRole("option");
-    for (const { code, name } of availableLanguages) {
-      expect(options.some((option) => option.textContent === name && option.getAttribute("value") === code)).toBe(true);
+    for (const { code, name, emoji } of availableLanguages) {
+      expect(options.some((option) => option.textContent === `${emoji} ${name}` && option.getAttribute("value") === code)).toBe(true);
     }
+  });
+
+  it.each([
+    { code: "fr-FR", browser: "fr-CA", language: "Langue", compare: "Comparer les distributions", next: "Suivant", wizard: "Quel est votre niveau de familiarité avec Linux ?" },
+    { code: "de-DE", browser: "de-AT", language: "Sprache", compare: "Distributionen vergleichen", next: "Weiter", wizard: "Wie vertraut sind Sie mit Linux?" },
+    { code: "es-ES", browser: "es-MX", language: "Idioma", compare: "Comparar distribuciones", next: "Siguiente", wizard: "¿Qué experiencia tienes con Linux?" },
+    { code: "it-IT", browser: "it-CH", language: "Lingua", compare: "Confronta distribuzioni", next: "Avanti", wizard: "Quanto conosci Linux?" },
+  ])("detects and persists $code across the comparison and wizard pages", ({ code, browser, language, compare, next, wizard }) => {
+    vi.spyOn(navigator, "language", "get").mockReturnValue(browser);
+    const first = renderPage("/compare?distros=alpha,beta");
+    expect(screen.getByRole("heading", { name: compare })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe(code);
+    fireEvent.change(screen.getByLabelText(language), { target: { value: "en-US" } });
+    fireEvent.change(screen.getByLabelText("Language"), { target: { value: code } });
+    expect(localStorage.getItem("distrofinder-language")).toBe(code);
+    first.unmount();
+
+    vi.spyOn(navigator, "language", "get").mockReturnValue("en-US");
+    renderPage("/wizard");
+    expect(screen.getByRole("heading", { name: wizard })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: next })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe(code);
   });
 
   it("detects Greek, falls back to English, and honors a saved choice", () => {
